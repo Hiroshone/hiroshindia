@@ -9,6 +9,26 @@ function invalidate(){if(review)review.hidden=true}
 if(quote){
  const params=new URLSearchParams(location.search);
  for(const key of ['origin','destination']){const value=params.get(key);if(value)document.querySelector('#'+key).value=value.slice(0,200);}
+ const equipment = new Map([
+  ['excavator', 'Excavator'],
+  ['crane', 'Crawler crane'],
+  ['loader', 'Wheel loader'],
+  ['bulldozer', 'Bulldozer'],
+  ['roller', 'Road roller'],
+  ['cnc', 'CNC machining centre'],
+  ['press', 'Hydraulic press'],
+  ['generator', 'Diesel generator'],
+  ['textile', 'Textile machinery'],
+  ['compressor', 'Industrial compressor'],
+  ['transformer', 'Oversized transformer'],
+  ['vessel', 'Oversized process vessel'],
+  ['girder', 'Oversized steel girder'],
+  ['crusher', 'Oversized crusher module'],
+  ['boiler', 'Oversized boiler section']
+ ]);
+ const machine = equipment.get(params.get('equipment'));
+ const requirement = quote.querySelector('textarea[name="details"]');
+ if(machine && requirement && !requirement.value) requirement.value = machine + ' transport';
  const select=document.querySelector('#service');
  const initial=new URLSearchParams(location.search).get('service');
  if([...select.options].some(o=>o.value===initial))select.value=initial;
