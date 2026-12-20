@@ -4,7 +4,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu?.getAttribute(
 const quote=document.querySelector('#quote-form');
 const partner=document.querySelector('#partner-form');
 const review=document.querySelector('#review');
-const names={odc_length:'Length (metres)',odc_width:'Width (metres)',odc_height:'Height (metres)',odc_weight:'Total weight (tonnes)',odc_handling:'Loading and unloading facilities',name:'Name',phone:'Phone / WhatsApp',email:'Email',company:'Business / organisation',origin:'Pickup / service location',destination:'Delivery location',date:'Preferred date',origin_pin:'Pickup PIN code',destination_pin:'Delivery PIN code',pincodes:'PIN codes',weight:'Approximate weight',packages:'Packages',dimensions:'Dimensions',vehicle_model:'Vehicle',truck_type:'Truck requirement',temperature:'Temperature requirement',access:'Site / packing details',vessel:'Vessel / port details',details:'Requirement',location:'City / state',pincode:'PIN code',role:'Partnership interest',coverage:'Areas / routes I can support',support:'Where I need HIROSH support',capabilities:'Capabilities and experience',volume:'Freight / other details'};
+const names={storage_duration:'Storage duration',storage_space:'Space or pallet positions',frequency:'Dispatch frequency',stops:'Intermediate stops or storage',collection_window:'Collection window',handover:'Handover point',odc_length:'Length (metres)',odc_width:'Width (metres)',odc_height:'Height (metres)',odc_weight:'Total weight (tonnes)',odc_handling:'Loading and unloading facilities',name:'Name',phone:'Phone / WhatsApp',email:'Email',company:'Business / organisation',origin:'Pickup / service location',destination:'Delivery location',date:'Preferred date',origin_pin:'Pickup PIN code',destination_pin:'Delivery PIN code',pincodes:'PIN codes',weight:'Approximate weight',packages:'Packages',dimensions:'Dimensions',vehicle_model:'Vehicle',truck_type:'Truck requirement',temperature:'Temperature requirement',access:'Site / packing details',vessel:'Vessel / port details',details:'Requirement',location:'City / state',pincode:'PIN code',role:'Partnership interest',coverage:'Areas / routes I can support',support:'Where I need HIROSH support',capabilities:'Capabilities and experience',volume:'Freight / other details'};
 function invalidate(){if(review)review.hidden=true}
 if(quote){
  const params=new URLSearchParams(location.search);
@@ -51,10 +51,13 @@ if(quote){
   const vehicle=['car-transport','bike-transport','vehicle-storage'].includes(s);
   const maritime=s==='maritime-shipping';
   const relocation=['household-furniture','office-relocation','packing-handling'].includes(s);
-  const enabled={cargo:!vehicle&&!maritime&&s!=='odc-cargo-transport',odc:s==='odc-cargo-transport',vehicle,maritime,relocation,truck:['truck-trailer-rental','trailer-transport','full-truck-load'].includes(s),reefer:s==='reefer-transport'};
+  const warehouse=s==='warehousing-storage';
+  const enabled={warehouse,distribution:s==='business-logistics',forwarding:s==='road-freight-forwarding',cargo:!vehicle&&!maritime&&s!=='odc-cargo-transport',odc:s==='odc-cargo-transport',vehicle,maritime,relocation,truck:['truck-trailer-rental','trailer-transport','full-truck-load'].includes(s),reefer:s==='reefer-transport'};
   for(const section of document.querySelectorAll('[data-fields]')){const show=enabled[section.dataset.fields];section.hidden=!show;section.querySelectorAll('input,select,textarea').forEach(i=>i.disabled=!show)}
-  document.querySelector('#origin-label').textContent=maritime?'Port / service location *':s==='vehicle-storage'?'Storage location *':'Pickup city / location *';
-  const dest=document.querySelector('#destination');dest.disabled=maritime||s==='vehicle-storage';dest.required=!dest.disabled;document.querySelector('#destination-wrap').hidden=dest.disabled;
+  const pinLabel=document.querySelector('#origin-pin-label');
+  if(pinLabel)pinLabel.textContent=warehouse?'Storage PIN code':'Pickup PIN code';
+  document.querySelector('#origin-label').textContent=warehouse?'Preferred storage area *':maritime?'Port / service location *':s==='vehicle-storage'?'Storage location *':'Pickup city / location *';
+  const dest=document.querySelector('#destination');dest.disabled=warehouse||maritime||s==='vehicle-storage';dest.required=!dest.disabled;document.querySelector('#destination-wrap').hidden=dest.disabled;
   const destPin=document.querySelector('#destination-pin');if(destPin){destPin.disabled=dest.disabled;document.querySelector('#destination-pin-wrap').hidden=dest.disabled;}
   invalidate();
  }
@@ -68,7 +71,9 @@ function prepare(form,isPartner){
   if(!form.reportValidity())return;
   const lines=[isPartner?'Hirosh Roadways Partnership Enquiry':'Hirosh Roadways Service Enquiry'];
   if(!isPartner)lines.push('Service: '+document.querySelector('#service').selectedOptions[0].textContent);
-  for(const [key,value] of new FormData(form)){if(key==='consent'||key==='service'||!String(value).trim())continue;lines.push((names[key]||key)+': '+String(value).trim())}
+  for(const [key,value] of new FormData(form)){if(key==='consent'||key==='service'||!String(value).trim())continue;const storage=!isPartner && document.querySelector('#service').value==='warehousing-storage';
+   const label=storage && key==='origin'?'Preferred storage area':storage && key==='origin_pin'?'Storage PIN code':names[key]||key;
+   lines.push(label+': '+String(value).trim())}
   const message=lines.join('\n');
   document.querySelector('#review-text').textContent=message;
   document.querySelector('#send-whatsapp').href='https://wa.me/'+(isPartner?'919446937639':'919446937638')+'?text='+encodeURIComponent(message);
