@@ -4,7 +4,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu?.getAttribute(
 const quote=document.querySelector('#quote-form');
 const partner=document.querySelector('#partner-form');
 const review=document.querySelector('#review');
-const names={storage_duration:'Storage duration',storage_space:'Space or pallet positions',frequency:'Dispatch frequency',stops:'Intermediate stops or storage',collection_window:'Collection window',handover:'Handover point',odc_length:'Length (metres)',odc_width:'Width (metres)',odc_height:'Height (metres)',odc_weight:'Total weight (tonnes)',odc_handling:'Loading and unloading facilities',name:'Name',phone:'Phone / WhatsApp',email:'Email',company:'Business / organisation',origin:'Pickup / service location',destination:'Delivery location',date:'Preferred date',origin_pin:'Pickup PIN code',destination_pin:'Delivery PIN code',pincodes:'PIN codes',weight:'Approximate weight',packages:'Packages',dimensions:'Dimensions',vehicle_model:'Vehicle',truck_type:'Truck requirement',temperature:'Temperature requirement',access:'Site / packing details',vessel:'Vessel / port details',details:'Requirement',location:'City / state',pincode:'PIN code',role:'Partnership interest',coverage:'Areas / routes I can support',support:'Where I need HIROSH support',capabilities:'Capabilities and experience',volume:'Freight / other details'};
+const names={storage_duration:'Storage duration',storage_space:'Space or pallet positions',frequency:'Dispatch frequency',stops:'Intermediate stops or storage',collection_window:'Collection window',handover:'Handover point',odc_length:'Length (metres)',odc_width:'Width (metres)',odc_height:'Height (metres)',odc_weight:'Total weight (tonnes)',odc_handling:'Loading and unloading facilities',name:'Name',phone:'Phone / WhatsApp',email:'Email',company:'Business / organisation',origin:'Pickup / service location',destination:'Delivery location',date:'Preferred date',origin_pin:'Pickup PIN code',destination_pin:'Delivery PIN code',pincodes:'PIN codes',weight:'Approximate weight',packages:'Packages',dimensions:'Dimensions',vehicle_model:'Vehicle',truck_type:'Truck requirement',truck_length:'Preferred body or deck length',temperature:'Temperature requirement',access:'Site / packing details',vessel:'Vessel / port details',details:'Requirement',location:'City / state',pincode:'PIN code',role:'Partnership interest',coverage:'Areas / routes I can support',support:'Where I need HIROSH support',capabilities:'Capabilities and experience',volume:'Freight / other details'};
 function invalidate(){if(review)review.hidden=true}
 if(quote){
  const params=new URLSearchParams(location.search);
@@ -46,13 +46,21 @@ if(quote){
  const select=document.querySelector('#service');
  const initial=new URLSearchParams(location.search).get('service');
  if([...select.options].some(o=>o.value===initial))select.value=initial;
+ const truckServices=['truck-trailer-rental','trailer-transport','full-truck-load'];
+ if(truckServices.includes(initial)){
+  for(const key of ['truck_type','truck_length']){
+   const field=quote.querySelector('select[name="'+key+'"]');
+   const value=params.get(key);
+   if(field && value && [...field.options].some(option=>option.value===value))field.value=value;
+  }
+ }
  function serviceFields(){
   const s=select.value;
   const vehicle=['car-transport','bike-transport','vehicle-storage'].includes(s);
   const maritime=s==='maritime-shipping';
   const relocation=['household-furniture','office-relocation','packing-handling'].includes(s);
   const warehouse=s==='warehousing-storage';
-  const enabled={warehouse,distribution:s==='business-logistics',forwarding:s==='road-freight-forwarding',cargo:!vehicle&&!maritime&&s!=='odc-cargo-transport',odc:s==='odc-cargo-transport',vehicle,maritime,relocation,truck:['truck-trailer-rental','trailer-transport','full-truck-load'].includes(s),reefer:s==='reefer-transport'};
+  const enabled={warehouse,distribution:s==='business-logistics',forwarding:s==='road-freight-forwarding',cargo:!vehicle&&!maritime&&s!=='odc-cargo-transport',odc:s==='odc-cargo-transport',vehicle,maritime,relocation,truck:truckServices.includes(s),reefer:s==='reefer-transport'};
   for(const section of document.querySelectorAll('[data-fields]')){const show=enabled[section.dataset.fields];section.hidden=!show;section.querySelectorAll('input,select,textarea').forEach(i=>i.disabled=!show)}
   const pinLabel=document.querySelector('#origin-pin-label');
   if(pinLabel)pinLabel.textContent=warehouse?'Storage PIN code':'Pickup PIN code';
