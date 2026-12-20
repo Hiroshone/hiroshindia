@@ -29,6 +29,20 @@ if(quote){
  const machine = equipment.get(params.get('equipment'));
  const requirement = quote.querySelector('textarea[name="details"]');
  if(machine && requirement && !requirement.value) requirement.value = machine + ' transport';
+ if(requirement && !requirement.value && ['factory-plant-shifting','packing-handling'].includes(params.get('service'))){
+  const tasks = new Map([
+   ['remove', 'Machine dismantling'],
+   ['pack', 'Industrial packing'],
+   ['load', 'Machinery loading'],
+   ['khalasi', 'Khalasi assistance'],
+   ['haul', 'Road transport'],
+   ['unload', 'Unloading and positioning'],
+   ['assemble', 'Reassembly'],
+   ['phase', 'Phased project coordination']
+  ]);
+  const requested = [...new Set(params.getAll('scope'))].map(key=>tasks.get(key)).filter(Boolean);
+  if(requested.length) requirement.value = 'Please quote for: '+requested.join(', ')+'.';
+ }
  const select=document.querySelector('#service');
  const initial=new URLSearchParams(location.search).get('service');
  if([...select.options].some(o=>o.value===initial))select.value=initial;
