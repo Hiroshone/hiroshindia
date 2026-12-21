@@ -11,6 +11,40 @@
       item, words: normalize(item.dataset.place)
     }))
   }));
+  const service = document.querySelector('#area-service');
+  if (!service) return;
+  const cards = groups.flatMap(group => group.items.map(({item}) => {
+    const actions = item.querySelector('.actions');
+    const caption = document.createElement('p');
+    caption.className = 'quote-choice';
+    caption.hidden = true;
+    actions.before(caption);
+    const links = Array.from(actions.querySelectorAll('a'), link => ({
+      link, href: link.getAttribute('href'), label: link.getAttribute('aria-label')
+    }));
+    return {caption, links};
+  }));
+  function updateQuotes() {
+    const value = service.value;
+    const name = service.selectedOptions[0].textContent;
+    for (const {caption, links} of cards) {
+      caption.hidden = !value;
+      caption.textContent = value ? 'Quote for ' + name : '';
+      for (const {link, href, label} of links) {
+        const target = value ? href.replace(/service=[^&]+/, 'service=' + encodeURIComponent(value)) : href;
+        link.setAttribute('href', target);
+        link.setAttribute('aria-label', value ? label.slice(0, label.lastIndexOf(' · ')) + ' · ' + name : label);
+      }
+    }
+  }
+  for (const button of controls.querySelectorAll('[data-estate]')) {
+    button.addEventListener('click', () => {
+      input.value = button.dataset.estate;
+      region.value = '';
+      filter();
+    });
+  }
+  service.addEventListener('change', updateQuotes);
   function filter() {
     const terms = normalize(input.value).split(' ');
     let total = 0;
@@ -32,10 +66,13 @@
   clear.addEventListener('click', () => {
     input.value = '';
     region.value = '';
+    service.value = '';
+    updateQuotes();
     filter();
     input.focus();
   });
-  window.addEventListener('pageshow', filter);
+  window.addEventListener('pageshow', () => { filter(); updateQuotes(); });
+  updateQuotes();
   filter();
   controls.hidden = false;
 })();
