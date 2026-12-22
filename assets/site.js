@@ -78,6 +78,24 @@ if(quote){
  select.addEventListener('change',serviceFields);serviceFields();
 }
 function prepare(form,isPartner){
+ // Keep message URLs in memory only. Automatic outbound-link tracking can read hrefs.
+ const context = isPartner ? 'partner' : 'quote';
+ const drafts = {};
+ for (const channel of ['whatsapp','email']) {
+  const old = document.querySelector('#send-' + channel);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = old.className;
+  button.id = old.id;
+  button.textContent = old.textContent;
+  old.replaceWith(button);
+  button.addEventListener('click', () => {
+   if (review.hidden || !drafts[channel]) return;
+   enquiryAnalytics(channel + '_click', {contact_context:context});
+   if (channel === 'whatsapp') window.open(drafts[channel], '_blank', 'noopener,noreferrer');
+   else window.location.href = drafts[channel];
+  });
+ }
  form.addEventListener('input',invalidate);
  form.addEventListener('change',invalidate);
  form.addEventListener('submit',event=>{
@@ -91,10 +109,116 @@ function prepare(form,isPartner){
    lines.push(label+': '+String(value).trim())}
   const message=lines.join('\n');
   document.querySelector('#review-text').textContent=message;
-  document.querySelector('#send-whatsapp').href='https://wa.me/'+(isPartner?'919446937639':'919446937638')+'?text='+encodeURIComponent(message);
-  document.querySelector('#send-email').href='mailto:'+(isPartner?'info@hiroshindia.com':'sales@hiroshindia.com')+'?subject='+encodeURIComponent(lines[0])+'&body='+encodeURIComponent(message);
+  drafts.whatsapp='https://wa.me/'+(isPartner?'919446937639':'919446937638')+'?text='+encodeURIComponent(message);
+  drafts.email='mailto:'+(isPartner?'info@hiroshindia.com':'sales@hiroshindia.com')+'?subject='+encodeURIComponent(lines[0])+'&body='+encodeURIComponent(message);
+  if (review.hidden) enquiryAnalytics(context + '_prepared');
   review.hidden=false;review.focus();review.scrollIntoView({block:'nearest',behavior:'auto'});
  });
 }
+// Optional GA4 measurement. Keep enquiry contents out of analytics and outbound link URLs.
+const enquiryAnalytics = (() => {
+  const id = 'G-SSH94QYCB4';
+  const key = 'hirosh.analytics.v1';
+  let active = false;
+  let loaded = false;
+  const tag = function () { window.dataLayer.push(arguments); };
+  const track = (name, fields = {}) => {
+    if (active) tag('event', name, fields);
+  };
+
+  function start() {
+    if (active) return;
+    active = true;
+    window.dataLayer = window.dataLayer || [];
+    window['ga-disable-' + id] = false;
+    if (loaded) {
+      tag('consent', 'update', {analytics_storage: 'granted'});
+      return;
+    }
+    loaded = true;
+    tag('consent', 'default', {
+      analytics_storage: 'granted', ad_storage: 'denied',
+      ad_user_data: 'denied', ad_personalization: 'denied'
+    });
+    tag('js', new Date());
+    let referrer = '';
+    try { referrer = new URL(document.referrer).origin; } catch {}
+    tag('config', id, {
+      page_location: location.origin + location.pathname,
+      page_referrer: referrer,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false
+    });
+    const script = document.createElement('script');
+    script.async = true;
+    script.referrerPolicy = 'origin';
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.append(script);
+  }
+
+  function stop() {
+    active = false;
+    window['ga-disable-' + id] = true;
+    if (loaded) tag('consent', 'update', {analytics_storage: 'denied'});
+    for (const name of ['_ga', '_ga_' + id.slice(2)]) {
+      for (const scope of ['', '; Domain=hiroshindia.com']) {
+        document.cookie = name + '=; Max-Age=0; Path=/' + scope;
+      }
+    }
+  }
+
+  if (location.hostname !== 'hiroshindia.com' && location.hostname !== 'www.hiroshindia.com') return track;
+  const panel = document.createElement('section');
+  panel.className = 'analytics-choice';
+  panel.setAttribute('aria-label', 'Optional analytics');
+  panel.innerHTML = '<div class="wrap"><p>May we use Google Analytics cookies to measure visits and enquiry clicks? <a href="/privacy.html">Privacy notice</a></p><div><button type="button">Allow analytics</button><button type="button">No thanks</button></div></div>';
+  const settings = document.createElement('button');
+  settings.type = 'button';
+  settings.className = 'analytics-settings';
+  settings.textContent = 'Analytics settings';
+  const footer = document.querySelector('.footer-bottom') || document.body;
+  footer.append(settings);
+  let choice;
+  try { choice = localStorage.getItem(key); } catch {}
+  panel.hidden = choice === 'yes' || choice === 'no';
+  const header = document.querySelector('header');
+  if (header) header.before(panel);
+  else document.body.prepend(panel);
+  const [yes, no] = panel.querySelectorAll('button');
+  let editing = false;
+  settings.addEventListener('click', () => {
+    editing = true;
+    panel.hidden = false;
+    (active ? no : yes).focus();
+  });
+  function choose(value) {
+    try { localStorage.setItem(key, value); } catch {}
+    panel.hidden = true;
+    if (editing) settings.focus();
+    if (value === 'yes') start();
+    else stop();
+  }
+  yes.addEventListener('click', () => choose('yes'));
+  no.addEventListener('click', () => choose('no'));
+  window.addEventListener('storage', e => {
+    if (e.key === null || (e.key === key && e.newValue !== 'yes')) stop();
+  });
+  window.addEventListener('pageshow', e => {
+    if (!e.persisted || !active) return;
+    try { if (localStorage.getItem(key) !== 'yes') stop(); } catch { stop(); }
+  });
+  if (choice === 'yes') start();
+
+  document.addEventListener('click', event => {
+    if (!active || event.defaultPrevented) return;
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+    const type = link.protocol === 'tel:' ? 'phone' :
+      link.protocol === 'mailto:' ? 'email' :
+      ['wa.me', 'api.whatsapp.com', 'web.whatsapp.com'].includes(link.hostname) ? 'whatsapp' : '';
+    if (type) track(type + '_click', {contact_context: 'direct'});
+  });
+  return track;
+})();
 if(quote)prepare(quote,false);
 if(partner)prepare(partner,true);
