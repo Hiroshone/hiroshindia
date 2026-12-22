@@ -5,7 +5,17 @@
   const select = document.querySelector('#coverage-state');
   const sections = [...directory.querySelectorAll('.coverage-state')];
   const normalise = value => value.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const aliases = {bangalore:'bengaluru',trivandrum:'thiruvananthapuram',calcutta:'kolkata',bombay:'mumbai',madras:'chennai',pondicherry:'puducherry',orissa:'odisha',uttaranchal:'uttarakhand',cochin:'ernakulam',kochi:'ernakulam',alleppey:'alappuzha',quilon:'kollam',calicut:'kozhikode'};
+  const aliases = {bangalore:'bengaluru',trivandrum:'thiruvananthapuram',calcutta:'kolkata',kolkatha:'kolkata',eastsinghbhum:'eastsinghbum',bombay:'mumbai',madras:'chennai',pondicherry:'puducherry',orissa:'odisha',uttaranchal:'uttarakhand',cochin:'ernakulam',kochi:'ernakulam',alleppey:'alappuzha',quilon:'kollam',calicut:'kozhikode'};
+  // Town searches open the district whose quote links are shown.
+  const localities = {
+    ernakulam: ['vallarpadam', 'southvazhakulam', 'kalamassery', 'aluva', 'eloor', 'angamaly', 'perumbavoor'],
+    thiruvananthapuram: ['vizhinjam', 'kazhakuttom'],
+    kanniyakumari: ['nagercoil', 'nagarcoil', 'kanyakumari', 'aralvaimozhi'],
+    krishnagiri: ['hosur'],
+    tirunelveli: ['gangaikondan', 'thirunelveli'],
+    thoothukkudi: ['thoothukudi', 'tuticorin'],
+    palakkad: ['kanjikode']
+  };
   function filter() {
     const term = normalise(search.value.trim());
     const query = aliases[term] || term;
@@ -16,7 +26,10 @@
       const nameMatch = normalise(section.dataset.name).includes(query);
       let count = 0;
       for (const row of section.querySelectorAll('li')) {
-        const match = stateMatch && (!query || nameMatch || normalise(row.dataset.district).includes(query));
+        const district = normalise(row.dataset.district);
+        const towns = localities[district] || [];
+        const match = stateMatch && (!query || nameMatch || district.includes(query) ||
+          (query.length >= 3 && towns.some(town => town.startsWith(query))));
         row.hidden = !match;
         if (match) count++;
       }
