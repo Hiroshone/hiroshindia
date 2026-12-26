@@ -1,0 +1,93 @@
+.freight-home { --pad:5vw; --orange:#ff781f; background:#f4f6f8; color:#071f39; font:16px Arial,sans-serif; }
+.freight-home a {text-decoration:none}
+.freight-home .tag,.freight-home .btn,.freight-home .row {display:flex;align-items:center}
+.freight-home .tag i {width:1px}
+.freight-home .tag,.freight-home h1,.freight-home .more {color:white}
+.freight-home .options button,.freight-home dialog button {background:transparent;border:none;color:inherit;font:inherit}
+.freight-home form,.freight-home #freight-options {scroll-margin-top:130px}
+.freight-home form,.freight-home dialog {line-height:1.35}
+.freight-home h2 {line-height:1.2}
+.freight-home dialog {margin:auto}
+.freight-home dialog pre {white-space:pre-wrap}
+.freight-home .fields input,.freight-home .fields select {min-width:0;min-height:47px}
+.home-brands .brand .brand-logo,.home-brands .company-brand img {width:clamp(145px,13.4vw,220px)}
+@media(max-width:760px){.home-brands .brand .brand-logo,.home-brands .company-brand img{width:min(35vw,165px)}}
+.freight-home .btn { justify-content:center;gap:17px;min-height:49px;padding:0 21px;font-weight:700;border-radius:5px;background:var(--orange);color:#071b30;font-size:15px }
+.freight-home .btn:hover { filter:brightness(1.08) }
+.freight-home .btn em { font:23px Arial }
+.freight-home .freight-hero { color:white;padding:4.3vw var(--pad) 7.8vw;background:linear-gradient(90deg,#02192ff7,#031a31d9 28%,#031d3799 48%,transparent 63%),url("/assets/multimodal.webp") center/cover;min-height:42vw }
+.freight-home .tag { font-weight:600;gap:14px;font-size:clamp(14px,1.11vw,21px) }
+.freight-home .tag i { height:17px;background:var(--orange) }
+.freight-home h1 { font-size:4.13vw;letter-spacing:-.048em;line-height:1.065;margin:1.7vw 0 1.4vw }
+.freight-home h1 span { color:#ff8a3d }
+.freight-home .freight-hero p { font-size:clamp(16px,1.29vw,24px);line-height:1.52;width:38vw;margin:0 0 2vw;color:#f6f9ff }
+.freight-home .row { gap:14px }
+.freight-home .wa { background:#07243bd9;color:white;border:1px solid #ffffff96;gap:10px }
+.freight-home .wa svg { width:21px;fill:#51ed94 }
+.freight-home .more { font-size:15px;font-weight:bold;margin-left:7px }
+.freight-home #freight-options, .freight-home form { margin:0 var(--pad) }
+.freight-home form { position:relative;margin-top:-4.4vw;padding:25px 28px 30px;background:white;box-shadow:0 10px 34px #05284412;border-radius:10px;border-top:4px solid var(--orange) }
+.freight-home h2 { font-size:25px;letter-spacing:-.7px;margin:0 0 19px }
+.freight-home .fields { display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:13px;align-items:end }
+.freight-home label { font-size:14px;font-weight:bold }
+.freight-home input, .freight-home select { display:block;width:100%;font-weight:400;font-size:15px;padding:0 12px;background:white;border:1px solid #c5d0da;border-radius:4px;height:47px;margin-top:9px }
+.freight-home input:focus, .freight-home select:focus { outline:2px solid #137098 }
+.freight-home .fields .btn { min-height:47px;background:#092b4b;color:white }
+.freight-home #freight-options { padding:48px 0 }
+.freight-home #freight-options h2 { font-size:34px }
+.freight-home .options { display:grid;grid-template-columns:repeat(6,1fr);gap:12px }
+.freight-home .options button { border-radius:7px;text-align:left;background:white;padding:22px 16px;font-weight:bold;border:1px solid #dbe3ea }
+.freight-home .options button[aria-pressed=true] { border-color:#ed6b16;background:#fff9f4 }
+.freight-home .options svg { display:block;width:36px;stroke:#d95709;fill:none;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;margin-bottom:16px }
+.freight-home #details { line-height:1.5 }
+.freight-home #freight-options a { color:#07517c;font-weight:bold }
+.freight-home dialog { color:#092442;max-width:min(92vw,490px);border:none;border-radius:12px;padding:30px }
+.freight-home dialog::backdrop { background:#001528af }
+.freight-home pre { font:16px/1.6 Arial;white-space:pre-wrap;overflow-wrap:anywhere }
+.freight-home dialog button { margin-top:20px }
+
+@media(max-width:1160px){.freight-home .fields, .freight-home .options { grid-template-columns:repeat(3,1fr) }
+.freight-home .btn { padding:0 14px }
+.freight-home .more { display:none }
+.freight-home .freight-hero { background-size:cover;background-position:55% center }
+.freight-home .freight-hero p { width:42vw }
+.freight-home .tag { font-size:13px }
+}
+@media(max-width:960px){.freight-home .freight-hero { background-position:45% center }
+.freight-home .freight-hero p { width:47vw }
+.freight-home .tag { flex-direction:column;align-items:start;gap:5px }
+.freight-home .tag i { display:none }
+.freight-home h1 { font-size:4.7vw }
+}
+@media(max-width:760px){.freight-home .freight-hero { padding:30px var(--pad) 69vw;background:linear-gradient(to top,transparent 0,transparent 55vw,#031b33 69vw),url("/assets/multimodal.webp") right bottom/auto 69vw no-repeat,#031b33 }
+.freight-home .tag { font-size:clamp(13px,3.7vw,18px) }
+.freight-home h1 { font-size:7.55vw;margin:20px 0 14px }
+.freight-home .freight-hero p { width:auto;font-size:16px;margin-bottom:18px }
+.freight-home .row { gap:9px }
+.freight-home .row .btn { font-size:clamp(12px,3.5vw,16px);padding:0 3vw;gap:6px;min-height:44px }
+.freight-home .row svg { width:18px }
+.freight-home form { margin-top:-6vw;padding:18px 16px }
+.freight-home h2 { font-size:22px }
+.freight-home .options, .freight-home .fields { grid-template-columns:repeat(2,minmax(0,1fr));gap:12px }
+.freight-home .fields label { font-size:13px }
+.freight-home .fields input, .freight-home .fields select { font-size:14px;padding:0 6px }
+.freight-home .fields label:last-of-type, .freight-home .fields button { grid-column:span 2 }
+.freight-home .options button { padding:15px 10px;font-size:14px }
+.freight-home #freight-options { padding:30px 0 }
+.freight-home #freight-options h2 { font-size:26px }
+}
+
+@media(max-width:760px){.freight-home .fields input,.freight-home .fields select{font-size:16px}.freight-home .tag i{display:none}}
+@media(max-width:365px){.freight-home .row .btn{font-size:12px;padding:0 6px}}
+@media(max-width:759px) {
+  .header-row .home-brands {width:auto;gap:6px}
+  .home-brands .company-brand {padding-left:6px}
+  .home-brands .brand .brand-logo,.home-brands .company-brand img {width:min(33vw,165px)}
+  .home-brands + .menu-toggle {font-size:14px;padding:6px}
+  .header-row:has(.home-brands) {column-gap:5px;justify-content:space-between}
+}
+@media(min-width:761px) and (max-width:960px) {
+  .freight-home .fields .btn {font-size:14px;gap:5px;padding:0 6px}
+}
+.freight-home .fields .btn {border:none}
+.freight-home dialog button {font-weight:600;text-decoration:underline}
